@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 F1 Season Bingo</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-base: #0e0f13;
+      --bg-surface: #171921;
+      --bg-surface-hover: #1f222d;
+      --bg-input: #11131a;
+      --border-subtle: #272b38;
+      --border-strong: #3a4054;
+
+      --f1-red: #e10600;
+      --f1-red-hover: #ff1e18;
+      --f1-red-glow: rgba(225, 6, 0, 0.35);
+      --f1-gold: #f5b942;
+      --f1-gold-glow: rgba(245, 185, 66, 0.35);
+
+      --text-primary: #ffffff;
+      --text-secondary: #a1a7b8;
+      --text-muted: #6c7285;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-med: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle carbon fiber background texture */
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(225, 6, 0, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.03), transparent 35%),
+        linear-gradient(180deg, #0e0f13 0%, #0a0b0e 100%);
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. CHECKERED FLAG HEADER STRIP & TOP BAR
+       ========================================================================== */
+    .checkered-strip {
+      height: 10px;
+      width: 100%;
+      background-color: #11131a;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      opacity: 0.85;
+      border-bottom: 2px solid var(--f1-red);
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .f1-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--f1-red);
+      color: #fff;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px var(--f1-red-glow);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .title-wrapper {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      padding: 4px 8px;
+      margin-left: -8px;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .card-title-input:hover:not(:disabled) {
+      border-color: var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card-title-input:focus {
+      outline: none;
+      border-color: var(--f1-red);
+      background: var(--bg-input);
+    }
+
+    .card-title-input:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       3. BUTTONS & MODE TOGGLE BAR
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--f1-red);
+      border-color: var(--f1-red);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--f1-red-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--f1-red-hover);
+      border-color: var(--f1-red-hover);
+    }
+
+    .btn-danger {
+      color: #ff6b66;
+      border-color: rgba(225, 6, 0, 0.35);
+      background: rgba(225, 6, 0, 0.08);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 6, 0, 0.18);
+      border-color: var(--f1-red);
+      color: #ffffff;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mode-segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-tab:hover:not(.active) {
+      color: var(--text-primary);
+    }
+
+    .mode-tab.active {
+      background: var(--f1-red);
+      color: #ffffff;
+      box-shadow: 0 3px 12px var(--f1-red-glow);
+    }
+
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Toggle Switch for Free Space */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .switch-label input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      width: 38px;
+      height: 22px;
+      background: #2b3040;
+      border-radius: 999px;
+      position: relative;
+      transition: background var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform var(--transition-fast);
+    }
+
+    .switch-label input:checked + .switch-track {
+      background: var(--f1-red);
+    }
+
+    .switch-label input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    /* ==========================================================================
+       4. PLAY MODE STATS & BINGO BANNER
+       ========================================================================== */
+    .play-stats-bar {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-card);
+    }
+
+    body.mode-play .play-stats-bar {
+      display: flex;
+    }
+
+    .stat-group {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-value.highlight {
+      color: var(--f1-gold);
+    }
+
+    .progress-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--f1-red), #ff4b3e);
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+
+    .bingo-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(225, 6, 0, 0.2), rgba(245, 185, 66, 0.22), rgba(225, 6, 0, 0.2));
+      border: 1px solid var(--f1-gold);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      color: #fff;
+      box-shadow: 0 0 24px var(--f1-gold-glow);
+      animation: bannerPulse 2s ease-in-out infinite;
+    }
+
+    .bingo-banner.visible {
+      display: flex;
+    }
+
+    @keyframes bannerPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 185, 66, 0.28); }
+      50% { box-shadow: 0 0 30px rgba(245, 185, 66, 0.55); }
+    }
+
+    /* ==========================================================================
+       5. MAIN WORKSPACE & 5x5 BINGO GRID
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    body.mode-play .workspace {
+      grid-template-columns: minmax(0, 860px);
+      justify-content: center;
+    }
+
+    body.mode-play .ideas-sidebar {
+      display: none;
+    }
+
+    .board-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bingo-headers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .bingo-col-letter {
+      text-align: center;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      color: var(--f1-red);
+      padding: 4px 0;
+      background: rgba(225, 6, 0, 0.08);
+      border: 1px solid rgba(225, 6, 0, 0.2);
+      border-radius: var(--radius-sm);
+      user-select: none;
+    }
+
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bingo-cell {
+      position: relative;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 8px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+      overflow: hidden;
+    }
+
+    /* Build Mode Cell Styling */
+    body.mode-build .bingo-cell:focus-within {
+      border-color: var(--f1-red);
+      box-shadow: 0 0 0 2px rgba(225, 6, 0, 0.22);
+      background: #141722;
+    }
+
+    .cell-index {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .cell-textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 88px;
+      background: transparent;
+      border: none;
+      resize: none;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary);
+      padding: 10px 2px 2px;
+      outline: none;
+    }
+
+    .cell-textarea::placeholder {
+      color: #464d63;
+      font-weight: 500;
+    }
+
+    /* Play Mode Cell Display */
+    .cell-display {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 6px 4px;
+      word-break: break-word;
+      user-select: none;
+      z-index: 2;
+    }
+
+    .cell-display.empty-placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    body.mode-play .cell-textarea {
+      display: none;
+    }
+
+    body.mode-play .cell-display {
+      display: flex;
+    }
+
+    body.mode-play .bingo-cell {
+      cursor: pointer;
+    }
+
+    body.mode-play .bingo-cell:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      background: var(--bg-surface-hover);
+    }
+
+    body.mode-play .bingo-cell:active {
+      transform: scale(0.98);
+    }
+
+    /* Free Space Styling */
+    .bingo-cell.is-free-space {
+      background: linear-gradient(145deg, #1b1d28, #12131b);
+      border-color: rgba(225, 6, 0, 0.55);
+    }
+
+    .free-space-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      z-index: 2;
+      user-select: none;
+    }
+
+    .free-space-tag {
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #fff;
+      background: var(--f1-red);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .free-space-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    /* Checked State in Play Mode */
+    body.mode-play .bingo-cell.is-checked {
+      background: linear-gradient(145deg, rgba(225, 6, 0, 0.22), rgba(23, 25, 33, 0.95));
+      border-color: var(--f1-red);
+      box-shadow: 0 0 18px rgba(225, 6, 0, 0.25), inset 0 0 18px rgba(225, 6, 0, 0.14);
+    }
+
+    body.mode-play .bingo-cell.is-checked .cell-display {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Bold Red F1 Checkered Stamp & Diagonal Slash */
+    .checked-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    body.mode-play .bingo-cell.is-checked .checked-overlay {
+      display: block;
+    }
+
+    .checked-slash {
+      position: absolute;
+      top: 50%;
+      left: -20%;
+      width: 140%;
+      height: 5px;
+      background: linear-gradient(90deg, transparent, rgba(225, 6, 0, 0.85) 20%, rgba(225, 6, 0, 0.95) 80%, transparent);
+      transform: translateY(-50%) rotate(-28deg);
+      box-shadow: 0 0 10px var(--f1-red-glow);
+    }
+
+    .checked-stamp {
+      position: absolute;
+      bottom: 5px;
+      right: 6px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: var(--f1-red);
+      padding: 2px 6px;
+      border-radius: 4px;
+      transform: rotate(-6deg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Winning Bingo Line Highlight */
+    body.mode-play .bingo-cell.is-winning {
+      border-color: var(--f1-gold) !important;
+      box-shadow: 0 0 22px var(--f1-gold-glow), inset 0 0 16px rgba(245, 185, 66, 0.22) !important;
+      background: linear-gradient(145deg, rgba(245, 185, 66, 0.22), rgba(225, 6, 0, 0.22)) !important;
+    }
+
+    body.mode-play .bingo-cell.is-winning .checked-stamp {
+      background: var(--f1-gold);
+      color: #11131a;
+    }
+
+    /* ==========================================================================
+       6. 2027 PREDICTION IDEAS SIDEBAR
+       ========================================================================== */
+    .ideas-sidebar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sidebar-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .collapse-btn {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ideas-body.collapsed {
+      display: none;
+    }
+
+    .ideas-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ideas-chips::-webkit-scrollbar {
+      width: 6px;
+    }
+    .ideas-chips::-webkit-scrollbar-track {
+      background: var(--bg-input);
+      border-radius: 999px;
+    }
+    .ideas-chips::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .idea-chip {
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .idea-chip:hover {
+      border-color: var(--f1-red);
+      background: rgba(225, 6, 0, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .idea-chip.used {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    /* ==========================================================================
+       7. MODALS, TOASTS & CONFETTI CANVAS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-surface-hover);
+      color: #fff;
+    }
+
+    .modal-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .code-textarea {
+      width: 100%;
+      height: 150px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #d1d5db;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    .code-textarea:focus {
+      outline: none;
+      border-color: var(--f1-red);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e2230;
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--f1-red);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 220ms ease;
+      z-index: 1200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1100;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .ideas-chips {
+        max-height: 260px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        padding: 14px 10px 48px;
+      }
+      .board-card {
+        padding: 10px;
+      }
+      .bingo-headers, .bingo-grid {
+        gap: 6px;
+      }
+      .bingo-col-letter {
+        font-size: 1rem;
+      }
+      .bingo-cell {
+        min-height: 86px;
+        padding: 6px 4px;
+        border-radius: 8px;
+      }
+      .cell-textarea {
+        font-size: 0.72rem;
+        min-height: 68px;
+        padding-top: 12px;
+      }
+      .cell-display {
+        font-size: 0.7rem;
+        padding: 2px;
+      }
+      .free-space-title {
+        font-size: 0.68rem;
+      }
+      .free-space-tag {
+        font-size: 0.54rem;
+        padding: 1px 4px;
+      }
+      .checked-stamp {
+        font-size: 0.5rem;
+        padding: 1px 4px;
+        bottom: 3px;
+        right: 3px;
+      }
+      .mode-bar {
+        padding: 10px;
+      }
+      .mode-segmented {
+        width: 100%;
+      }
+      .mode-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 10px;
+        font-size: 0.84rem;
+      }
+    }
+
+    /* ==========================================================================
+       9. PRINT STYLES
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+      }
+      .checkered-strip {
+        opacity: 1;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .utility-actions,
+      .mode-bar,
+      .play-stats-bar,
+      .ideas-sidebar,
+      .modal-backdrop,
+      .toast,
+      #confettiCanvas,
+      .subtitle {
+        display: none !important;
+      }
+      .app-container {
+        max-width: 100%;
+        padding: 10px 0;
+      }
+      .card-title-input {
+        color: #111111 !important;
+        text-align: center;
+        margin-left: 0;
+      }
+      .brand-group {
+        justify-content: center;
+      }
+      .workspace {
+        display: block !important;
+      }
+      .board-card {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .bingo-col-letter {
+        color: #e10600 !important;
+        background: #f3f4f6 !important;
+        border: 1px solid #d1d5db !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bingo-cell {
+        background: #ffffff !important;
+        border: 1.5px solid #333333 !important;
+        min-height: 115px !important;
+        color: #111111 !important;
+        page-break-inside: avoid;
+      }
+      .cell-textarea, .cell-display, .free-space-title {
+        color: #111111 !important;
+      }
+      .bingo-cell.is-checked {
+        background: #fee2e2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .bingo-banner {
+        color: #111111 !important;
+        border-color: #e10600 !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-build">
+  <!-- Subtle Checkered Flag Strip -->
+  <div class="checkered-strip" aria-hidden="true"></div>
+
+  <!-- Confetti Celebration Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <span class="f1-badge">F1 2027</span>
+        <div class="title-wrapper">
+          <input
+            type="text"
+            id="cardTitleInput"
+            class="card-title-input"
+            value="2027 F1 Season Bingo"
+            aria-label="Bingo Card Title"
+            maxlength="60"
+          />
+          <p class="subtitle" id="modeSubtitle">Build your 5×5 prediction grid, then switch to Play Season to track every race weekend.</p>
+        </div>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="btn" id="openShareBtn" title="Export or Import your card">
+          <span>⇄</span> Save / Share Code
+        </button>
+        <button type="button" class="btn" id="printCardBtn" title="Print your Bingo card">
+          <span>⎙</span> Print Card
+        </button>
+      </div>
+    </header>
+
+    <!-- Prominent Mode Toggle & Controls Bar -->
+    <section class="mode-bar" aria-label="Mode and Board Controls">
+      <div class="mode-segmented" role="tablist" aria-label="Application Mode">
+        <button type="button" class="mode-tab active" id="tabBuild" role="tab" aria-selected="true">
+          ✎ Build Card
+        </button>
+        <button type="button" class="mode-tab" id="tabPlay" role="tab" aria-selected="false">
+          🏁 Play Season
+        </button>
+      </div>
+
+      <!-- Build Mode Controls -->
+      <div class="mode-controls" id="buildControls">
+        <label class="switch-label" title="Lock center square as a Free Space">
+          <span>Center Free Space</span>
+          <input type="checkbox" id="freeSpaceToggle" checked />
+          <span class="switch-track"></span>
+        </label>
+        <button type="button" class="btn" id="shuffleBtn">🔀 Shuffle Squares</button>
+        <button type="button" class="btn btn-primary" id="fillEmptyBtn">⚡ Fill Empty with 2027 Ideas</button>
+        <button type="button" class="btn btn-danger" id="clearAllBtn">✕ Clear All</button>
+      </div>
+
+      <!-- Play Mode Controls -->
+      <div class="mode-controls" id="playControls" style="display: none;">
+        <button type="button" class="btn btn-danger" id="resetChecksBtn">↺ Reset Checks</button>
+      </div>
+    </section>
+
+    <!-- Play Mode Live Stats & Progress Bar -->
+    <section class="play-stats-bar" aria-label="Season Progress">
+      <div class="stat-group">
+        <div class="stat-item">
+          <span class="stat-label">Squares Checked</span>
+          <span class="stat-value" id="statChecked">0 / 25</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Bingos Completed</span>
+          <span class="stat-value highlight" id="statBingos">0</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span>Season Card Completion</span>
+          <span id="statPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Winning Bingo Banner -->
+    <div class="bingo-banner" id="bingoBanner" role="status" aria-live="polite">
+      <span>🏁</span>
+      <span id="bingoBannerText">BINGO! CHECKERED FLAG!</span>
+      <span>🏆</span>
+    </div>
+
+    <!-- Main Workspace: 5x5 Grid + 2027 Prediction Ideas Bank -->
+    <main class="workspace">
+      <section class="board-card" aria-label="5 by 5 Bingo Board">
+        <div class="bingo-headers" aria-hidden="true">
+          <div class="bingo-col-letter">B</div>
+          <div class="bingo-col-letter">I</div>
+          <div class="bingo-col-letter">N</div>
+          <div class="bingo-col-letter">G</div>
+          <div class="bingo-col-letter">O</div>
+        </div>
+        <div class="bingo-grid" id="bingoGrid"></div>
+      </section>
+
+      <!-- Collapsible 2027 Prediction Ideas Sidebar -->
+      <aside class="ideas-sidebar" aria-label="2027 Prediction Ideas">
+        <div class="sidebar-header" id="sidebarToggle">
+          <h2 class="sidebar-title">🏎️ 2027 Prediction Ideas</h2>
+          <button type="button" class="collapse-btn" id="collapseBtnText" aria-expanded="true">Hide</button>
+        </div>
+        <div class="ideas-body" id="ideasBody">
+          <p class="sidebar-subtitle">Click any idea to insert it into the next empty square on your board.</p>
+          <div class="ideas-chips" id="ideasChips"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Save / Share Code Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="shareModalTitle">Save / Share Card Code</h3>
+        <button type="button" class="modal-close" id="closeShareModal" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Copy this JSON code to back up or share your 2027 F1 Bingo board. To load a friend's board or restore a backup, paste their code below and click <strong>Import Code</strong>.
+      </p>
+      <textarea id="shareCodeArea" class="code-textarea" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="copyCodeBtn">📋 Copy Code</button>
+        <button type="button" class="btn btn-primary" id="importCodeBtn">⬇ Import Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces native confirm()) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc" id="confirmModalMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. CONSTANTS & 2027 F1 PREDICTION IDEAS BANK
+         ======================================================================== */
+      const STORAGE_KEY = "f1_2027_bingo_state_v1";
+      const CENTER_INDEX = 12;
+      const FREE_SPACE_TEXT = "FREE SPACE — Lights Out 2027";
+
+      const IDEAS_2027 = [
+        "Kimi Antonelli defends the title",
+        "Hamilton & Leclerc wheel-to-wheel drama",
+        "Verstappen vs Hadjar team orders",
+        "Cadillac (Perez/Bottas) scores a podium",
+        "Audi scores a top-5 finish",
+        "Chaos in the first-ever Monaco Sprint",
+        "Rain at returning Portimão or Istanbul Park",
+        "Red flag at the Madrid GP",
+        "Rafael Câmara scores points for Haas",
+        "McLaren 1-2 finish",
+        "Ferrari strategy blunder",
+        "Alonso announces another extension",
+        "Williams podium (Sainz or Albon)",
+        "Rookie or first-time Sprint winner",
+        "Penalty changes the podium post-race",
+        "5+ DNFs in a single Grand Prix",
+        "Last-lap overtake for the win",
+        "Wet-to-dry pit stop chaos",
+        "Pole decided by under 0.010s",
+        "Mid-season driver swap",
+        "Safety Car on Lap 1 in Bahrain",
+        "Double points for Racing Bulls",
+        "Alpine beats a top-4 team on pace",
+        "Title fight goes to Abu Dhabi",
+        "Pit stop under 2.0 seconds",
+        "Animal or debris brings out Red Flag"
+      ];
+
+      // All 12 winning Bingo lines (5 rows, 5 cols, 2 diagonals)
+      const WINNING_LINES = [
+        [0, 1, 2, 3, 4],
+        [5, 6, 7, 8, 9],
+        [10, 11, 12, 13, 14],
+        [15, 16, 17, 18, 19],
+        [20, 21, 22, 23, 24],
+        [0, 5, 10, 15, 20],
+        [1, 6, 11, 16, 21],
+        [2, 7, 12, 17, 22],
+        [3, 8, 13, 18, 23],
+        [4, 9, 14, 19, 24],
+        [0, 6, 12, 18, 24],
+        [4, 8, 12, 16, 20]
+      ];
+
+      /* ========================================================================
+         2. APPLICATION STATE & PERSISTENCE
+         ======================================================================== */
+      function createDefaultState() {
+        return {
+          title: "2027 F1 Season Bingo",
+          mode: "build", // "build" | "play"
+          freeSpace: true,
+          cells: Array.from({ length: 25 }, () => ({ text: "", checked: false }))
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.cells) || parsed.cells.length !== 25) {
+            return createDefaultState();
+          }
+          return {
+            title: typeof parsed.title === "string" ? parsed.title : "2027 F1 Season Bingo",
+            mode: parsed.mode === "play" ? "play" : "build",
+            freeSpace: typeof parsed.freeSpace === "boolean" ? parsed.freeSpace : true,
+            cells: parsed.cells.map((c) => ({
+              text: typeof c.text === "string" ? c.text : "",
+              checked: Boolean(c.checked)
+            }))
+          };
+        } catch (err) {
+          console.warn("Could not load saved Bingo state:", err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn("Could not save Bingo state:", err);
+        }
+      }
+
+      let state = loadState();
+      let lastBingoCount = 0;
+      let pendingConfirmCallback = null;
+
+      /* ========================================================================
+         3. DOM REFERENCES
+         ======================================================================== */
+      const cardTitleInput = document.getElementById("cardTitleInput");
+      const modeSubtitle = document.getElementById("modeSubtitle");
+      const tabBuild = document.getElementById("tabBuild");
+      const tabPlay = document.getElementById("tabPlay");
+      const buildControls = document.getElementById("buildControls");
+      const playControls = document.getElementById("playControls");
+      const freeSpaceToggle = document.getElementById("freeSpaceToggle");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const fillEmptyBtn = document.getElementById("fillEmptyBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const resetChecksBtn = document.getElementById("resetChecksBtn");
+
+      const bingoGrid = document.getElementById("bingoGrid");
+      const ideasChips = document.getElementById("ideasChips");
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const ideasBody = document.getElementById("ideasBody");
+      const collapseBtnText = document.getElementById("collapseBtnText");
+
+      const statChecked = document.getElementById("statChecked");
+      const statBingos = document.getElementById("statBingos");
+      const statPercent = document.getElementById("statPercent");
+      const progressFill = document.getElementById("progressFill");
+      const bingoBanner = document.getElementById("bingoBanner");
+      const bingoBannerText = document.getElementById("bingoBannerText");
+
+      const openShareBtn = document.getElementById("openShareBtn");
+      const printCardBtn = document.getElementById("printCardBtn");
+      const shareModal = document.getElementById("shareModal");
+      const closeShareModal = document.getElementById("closeShareModal");
+      const shareCodeArea = document.getElementById("shareCodeArea");
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const importCodeBtn = document.getElementById("importCodeBtn");
+
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmModalTitle = document.getElementById("confirmModalTitle");
+      const confirmModalMessage = document.getElementById("confirmModalMessage");
+      const closeConfirmModal = document.getElementById("closeConfirmModal");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+      const toastEl = document.getElementById("toast");
+
+      /* ========================================================================
+         4. HELPER UTILITIES (TOAST, CONFIRM MODAL, SHUFFLE)
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        confirmModalTitle.textContent = title;
+        confirmModalMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        confirmModal.classList.add("open");
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.remove("open");
+        pendingConfirmCallback = null;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function isCellChecked(index) {
+        if (state.freeSpace && index === CENTER_INDEX) return true;
+        return Boolean(state.cells[index].checked);
+      }
+
+      function computeBingoStatus() {
+        let checkedCount = 0;
+        for (let i = 0; i < 25; i++) {
+          if (isCellChecked(i)) checkedCount++;
+        }
+
+        const winningIndices = new Set();
+        let bingoCount = 0;
+
+        for (const line of WINNING_LINES) {
+          if (line.every((idx) => isCellChecked(idx))) {
+            bingoCount++;
+            line.forEach((idx) => winningIndices.add(idx));
+          }
+        }
+
+        return { checkedCount, bingoCount, winningIndices };
+      }
+
+      /* ========================================================================
+         5. RENDERING FUNCTIONS
+         ======================================================================== */
+      function renderMode() {
+        const isPlay = state.mode === "play";
+        document.body.classList.toggle("mode-play", isPlay);
+        document.body.classList.toggle("mode-build", !isPlay);
+
+        tabBuild.classList.toggle("active", !isPlay);
+        tabBuild.setAttribute("aria-selected", String(!isPlay));
+        tabPlay.classList.toggle("active", isPlay);
+        tabPlay.setAttribute("aria-selected", String(isPlay));
+
+        buildControls.style.display = isPlay ? "none" : "flex";
+        playControls.style.display = isPlay ? "flex" : "none";
+
+        cardTitleInput.disabled = isPlay;
+        cardTitleInput.value = state.title;
+        freeSpaceToggle.checked = state.freeSpace;
+
+        modeSubtitle.textContent = isPlay
+          ? "Click any square as events unfold during the 2027 F1 season to cross it off."
+          : "Build your 5×5 prediction grid, then switch to Play Season to track every race weekend.";
+      }
+
+      function renderGrid() {
+        const { checkedCount, bingoCount, winningIndices } = computeBingoStatus();
+        bingoGrid.innerHTML = "";
+
+        for (let i = 0; i < 25; i++) {
+          const cellData = state.cells[i];
+          const isFree = state.freeSpace && i === CENTER_INDEX;
+          const checked = isCellChecked(i);
+          const winning = state.mode === "play" && winningIndices.has(i);
+
+          const cellEl = document.createElement("div");
+          cellEl.className = "bingo-cell";
+          if (isFree) cellEl.classList.add("is-free-space");
+          if (checked) cellEl.classList.add("is-checked");
+          if (winning) cellEl.classList.add("is-winning");
+          cellEl.dataset.index = String(i);
+
+          const indexBadge = document.createElement("span");
+          indexBadge.className = "cell-index";
+          indexBadge.textContent = String(i + 1);
+          cellEl.appendChild(indexBadge);
+
+          if (isFree) {
+            const freeWrap = document.createElement("div");
+            freeWrap.className = "free-space-content";
+            freeWrap.innerHTML = `
+              <span class="free-space-tag">FREE SPACE</span>
+              <span class="free-space-title">Lights Out 2027</span>
+            `;
+            cellEl.appendChild(freeWrap);
+          } else {
+            // Editable textarea for Build Mode
+            const textarea = document.createElement("textarea");
+            textarea.className = "cell-textarea";
+            textarea.placeholder = "Type 2027 prediction...";
+            textarea.value = cellData.text;
+            textarea.maxLength = 110;
+            textarea.setAttribute("aria-label", `Square ${i + 1} prediction`);
+            textarea.addEventListener("input", (e) => {
+              state.cells[i].text = e.target.value;
+              saveState();
+              updateIdeasUsedState();
+            });
+            cellEl.appendChild(textarea);
+
+            // Display text for Play Mode
+            const display = document.createElement("div");
+            display.className = "cell-display";
+            if (cellData.text.trim()) {
+              display.textContent = cellData.text.trim();
+            } else {
+              display.textContent = "Empty Square";
+              display.classList.add("empty-placeholder");
+            }
+            cellEl.appendChild(display);
+          }
+
+          // Checked F1 Stamp & Diagonal Slash Overlay (Play Mode)
+          const overlay = document.createElement("div");
+          overlay.className = "checked-overlay";
+          overlay.innerHTML = `
+            <div class="checked-slash"></div>
+            <span class="checked-stamp">${isFree ? "LIGHTS OUT" : "CONFIRMED"}</span>
+          `;
+          cellEl.appendChild(overlay);
+
+          // Click handler for Play Mode toggling
+          cellEl.addEventListener("click", () => {
+            if (state.mode !== "play") return;
+            if (isFree) {
+              showToast("Center Free Space is always active!");
+              return;
+            }
+            state.cells[i].checked = !state.cells[i].checked;
+            saveState();
+            renderGrid();
+          });
+
+          bingoGrid.appendChild(cellEl);
+        }
+
+        // Update Play Mode Stats
+        const percent = Math.round((checkedCount / 25) * 100);
+        statChecked.textContent = `${checkedCount} / 25`;
+        statBingos.textContent = String(bingoCount);
+        statPercent.textContent = `${percent}%`;
+        progressFill.style.width = `${percent}%`;
+
+        // Update Bingo Banner & Confetti Trigger
+        if (state.mode === "play" && bingoCount > 0) {
+          bingoBanner.classList.add("visible");
+          bingoBannerText.textContent =
+            bingoCount === 1
+              ? "BINGO! CHECKERED FLAG!"
+              : `BINGO! CHECKERED FLAG! (${bingoCount} LINES COMPLETED)`;
+        } else {
+          bingoBanner.classList.remove("visible");
+        }
+
+        if (state.mode === "play" && bingoCount > lastBingoCount) {
+          launchConfetti();
+        }
+        lastBingoCount = bingoCount;
+      }
+
+      function renderIdeasBank() {
+        ideasChips.innerHTML = "";
+        IDEAS_2027.forEach((idea) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "idea-chip";
+          btn.textContent = idea;
+          btn.dataset.idea = idea;
+          btn.addEventListener("click", () => insertIdeaIntoNextEmpty(idea));
+          ideasChips.appendChild(btn);
+        });
+        updateIdeasUsedState();
+      }
+
+      function updateIdeasUsedState() {
+        const existingTexts = new Set(
+          state.cells
+            .filter((_, idx) => !(state.freeSpace && idx === CENTER_INDEX))
+            .map((c) => c.text.trim().toLowerCase())
+        );
+
+        const chips = ideasChips.querySelectorAll(".idea-chip");
+        chips.forEach((chip) => {
+          const isUsed = existingTexts.has(chip.dataset.idea.toLowerCase());
+          chip.classList.toggle("used", isUsed);
+        });
+      }
+
+      function insertIdeaIntoNextEmpty(idea) {
+        const emptyIndex = state.cells.findIndex(
+          (cell, idx) => !(state.freeSpace && idx === CENTER_INDEX) && cell.text.trim() === ""
+        );
+        if (emptyIndex === -1) {
+          showToast("Your board is full! Clear a square to add more ideas.");
+          return;
+        }
+        state.cells[emptyIndex].text = idea;
+        saveState();
+        renderGrid();
+        updateIdeasUsedState();
+        showToast(`Added to Square #${emptyIndex + 1}`);
+      }
+
+      /* ========================================================================
+         6. EVENT LISTENERS
+         ======================================================================== */
+      cardTitleInput.addEventListener("input", (e) => {
+        state.title = e.target.value;
+        saveState();
+      });
+
+      tabBuild.addEventListener("click", () => {
+        if (state.mode === "build") return;
+        state.mode = "build";
+        saveState();
+        renderMode();
+        renderGrid();
+        updateIdeasUsedState();
+      });
+
+      tabPlay.addEventListener("click", () => {
+        if (state.mode === "play") return;
+        state.mode = "play";
+        // Sync lastBingoCount before rendering so switching tabs doesn't re-fire old confetti
+        lastBingoCount = computeBingoStatus().bingoCount;
+        saveState();
+        renderMode();
+        renderGrid();
+      });
+
+      freeSpaceToggle.addEventListener("change", (e) => {
+        state.freeSpace = e.target.checked;
+        saveState();
+        renderGrid();
+        updateIdeasUsedState();
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        if (state.freeSpace) {
+          const others = state.cells.filter((_, idx) => idx !== CENTER_INDEX);
+          const shuffled = shuffleArray(others);
+          shuffled.splice(CENTER_INDEX, 0, state.cells[CENTER_INDEX]);
+          state.cells = shuffled;
+        } else {
+          state.cells = shuffleArray(state.cells);
+        }
+        saveState();
+        renderGrid();
+        showToast("Squares shuffled!");
+      });
+
+      fillEmptyBtn.addEventListener("click", () => {
+        const existing = new Set(
+          state.cells
+            .filter((_, idx) => !(state.freeSpace && idx === CENTER_INDEX))
+            .map((c) => c.text.trim().toLowerCase())
+            .filter(Boolean)
+        );
+
+        const availableIdeas = shuffleArray(
+          IDEAS_2027.filter((idea) => !existing.has(idea.toLowerCase()))
+        );
+
+        let filledCount = 0;
+        for (let i = 0; i < 25; i++) {
+          if (state.freeSpace && i === CENTER_INDEX) continue;
+          if (state.cells[i].text.trim() === "" && availableIdeas.length > 0) {
+            state.cells[i].text = availableIdeas.pop();
+            filledCount++;
+          }
+        }
+
+        if (filledCount === 0) {
+          showToast("No empty squares left to fill!");
+        } else {
+          saveState();
+          renderGrid();
+          updateIdeasUsedState();
+          showToast(`Filled ${filledCount} empty square${filledCount === 1 ? "" : "s"} with 2027 ideas!`);
+        }
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        openConfirm(
+          "Clear Entire Board?",
+          "This will erase all custom predictions and checked marks on your 2027 F1 Bingo card.",
+          () => {
+            state.cells = Array.from({ length: 25 }, () => ({ text: "", checked: false }));
+            lastBingoCount = 0;
+            saveState();
+            renderGrid();
+            updateIdeasUsedState();
+            showToast("All squares cleared.");
+          }
+        );
+      });
+
+      resetChecksBtn.addEventListener("click", () => {
+        openConfirm(
+          "Reset Season Checks?",
+          "This will uncheck all crossed-off squares while keeping your custom 2027 predictions intact.",
+          () => {
+            state.cells.forEach((c) => {
+              c.checked = false;
+            });
+            lastBingoCount = 0;
+            saveState();
+            renderGrid();
+            showToast("All season checks reset.");
+          }
+        );
+      });
+
+      // Collapsible Ideas Sidebar
+      sidebarToggle.addEventListener("click", () => {
+        const isCollapsed = ideasBody.classList.toggle("collapsed");
+        collapseBtnText.textContent = isCollapsed ? "Show" : "Hide";
+        collapseBtnText.setAttribute("aria-expanded", String(!isCollapsed));
+      });
+
+      // Print Card
+      printCardBtn.addEventListener("click", () => {
+        window.print();
+      });
+
+      // Save / Share Modal
+      openShareBtn.addEventListener("click", () => {
+        shareCodeArea.value = JSON.stringify(state, null, 2);
+        shareModal.classList.add("open");
+      });
+
+      closeShareModal.addEventListener("click", () => {
+        shareModal.classList.remove("open");
+      });
+
+      shareModal.addEventListener("click", (e) => {
+        if (e.target === shareModal) shareModal.classList.remove("open");
+      });
+
+      copyCodeBtn.addEventListener("click", () => {
+        shareCodeArea.select();
+        shareCodeArea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast("Card code copied to clipboard!");
+        } catch (err) {
+          showToast("Press Ctrl+C / Cmd+C to copy the selected code.");
+        }
+      });
+
+      importCodeBtn.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(shareCodeArea.value.trim());
+          if (!parsed || !Array.isArray(parsed.cells) || parsed.cells.length !== 25) {
+            throw new Error("Invalid format");
+          }
+          state = {
+            title: typeof parsed.title === "string" ? parsed.title : "2027 F1 Season Bingo",
+            mode: parsed.mode === "play" ? "play" : "build",
+            freeSpace: typeof parsed.freeSpace === "boolean" ? parsed.freeSpace : true,
+            cells: parsed.cells.map((c) => ({
+              text: typeof c.text === "string" ? c.text : "",
+              checked: Boolean(c.checked)
+            }))
+          };
+          lastBingoCount = computeBingoStatus().bingoCount;
+          saveState();
+          renderMode();
+          renderGrid();
+          updateIdeasUsedState();
+          shareModal.classList.remove("open");
+          showToast("Bingo card imported successfully!");
+        } catch (err) {
+          showToast("Invalid JSON code. Please check the pasted text.");
+        }
+      });
+
+      // Confirm Modal Controls
+      closeConfirmModal.addEventListener("click", closeConfirm);
+      confirmCancelBtn.addEventListener("click", closeConfirm);
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeConfirm();
+      });
+      confirmOkBtn.addEventListener("click", () => {
+        if (typeof pendingConfirmCallback === "function") {
+          pendingConfirmCallback();
+        }
+        closeConfirm();
+      });
+
+      /* ========================================================================
+         7. LIGHTWEIGHT CANVAS CONFETTI CELEBRATION
+         ======================================================================== */
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const ctx = confettiCanvas.getContext("2d");
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function launchConfetti() {
+        const colors = ["#e10600", "#ffffff", "#f5b942", "#171921", "#ff4b3e"];
+        const count = 110;
+        for (let i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -15 - Math.random() * 140,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: 3 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1
+          });
+        }
+
+        if (!confettiAnimId) {
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08; // gravity
+          p.rot += p.vRot;
+
+          if (p.y > confettiCanvas.height * 0.78) {
+            p.alpha -= 0.025;
+          }
+
+          if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          confettiAnimId = null;
+        }
+      }
+
+      /* ========================================================================
+         8. INITIALIZATION
+         ======================================================================== */
+      lastBingoCount = computeBingoStatus().bingoCount;
+      renderMode();
+      renderIdeasBank();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
